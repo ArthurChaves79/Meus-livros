@@ -1138,42 +1138,91 @@ async function fetchComTentativas(url, tentativas = 3, esperaMs = 700) {
   throw ultimoErro;
 }
 
+async function lookupIsbnOpenLibrary(isbn) {
+  const res = await fetchComTentativas(
+    `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`
+  );
+  const data = await res.json();
+  return data[`ISBN:${isbn}`] || null;
+}
+
+async function lookupIsbnGoogleBooks(isbn) {
+  const res = await fetchComTentativas(
+    `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`
+  );
+  const data = await res.json();
+  const item = (data.items || [])[0];
+  const v = item && item.volumeInfo;
+  if (!v || !v.title) return null;
+
+  let cover = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
+  if (cover) cover = cover.replace(/^http:\/\//, 'https://');
+
+  return {
+    title: v.subtitle ? `${v.title}: ${v.subtitle}` : v.title,
+    authors: (v.authors || []).map((name) => ({ name })),
+    publishers: v.publisher ? [{ name: v.publisher }] : [],
+    publish_date: v.publishedDate || '',
+    subjects: (v.categories || []).map((name) => ({ name })),
+    cover: cover || null,
+  };
+}
+
 async function lookupIsbn(isbn) {
   tituloInput.value = 'Buscando informações do livro...';
+  let info = null;
+  let algumaFonteRespondeu = false;
+  let fonteSecundaria = false;
+
   try {
-    const res = await fetchComTentativas(
-      `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`
-    );
-    const data = await res.json();
-    const info = data[`ISBN:${isbn}`];
-    if (info) {
-      tituloInput.value = info.title || '';
-      autorInput.value = (info.authors || []).map((a) => a.name).join(', ');
-      bookIsbnInput.value = isbn;
-      if (pendingGeneros.length === 0 && info.subjects) {
-        for (const s of info.subjects.slice(0, 3)) addGenero(s.name);
-      }
-      if (!edicaoInput.value.trim() && info.edition_name) {
-        edicaoInput.value = info.edition_name;
-      }
-      if (!editoraInput.value.trim() && info.publishers && info.publishers[0]) {
-        editoraInput.value = info.publishers[0].name || '';
-      }
-      if (!cidadeInput.value.trim() && info.publish_places && info.publish_places[0]) {
-        cidadeInput.value = info.publish_places[0].name || '';
-      }
-      if (!anoInput.value.trim() && info.publish_date) {
-        const anoMatch = info.publish_date.match(/\d{4}/);
-        if (anoMatch) anoInput.value = anoMatch[0];
-      }
-      suggestLocationForAuthor(autorInput.value);
-      updateReferencePreview();
-      checkDuplicate();
-    } else {
-      tituloInput.value = '';
-      alert('Não encontramos esse livro automaticamente. Preencha os dados manualmente.');
-    }
+    info = await lookupIsbnOpenLibrary(isbn);
+    algumaFonteRespondeu = true;
   } catch {
+    // tenta a fonte secundária abaixo
+  }
+
+  if (!info) {
+    try {
+      info = await lookupIsbnGoogleBooks(isbn);
+      algumaFonteRespondeu = true;
+      fonteSecundaria = !!info;
+    } catch {
+      // nenhuma fonte encontrou
+    }
+  }
+
+  if (info) {
+    tituloInput.value = info.title || '';
+    autorInput.value = (info.authors || []).map((a) => a.name).join(', ');
+    bookIsbnInput.value = isbn;
+    if (pendingGeneros.length === 0 && info.subjects) {
+      for (const s of info.subjects.slice(0, 3)) addGenero(s.name);
+    }
+    if (!edicaoInput.value.trim() && info.edition_name) {
+      edicaoInput.value = info.edition_name;
+    }
+    if (!editoraInput.value.trim() && info.publishers && info.publishers[0]) {
+      editoraInput.value = info.publishers[0].name || '';
+    }
+    if (!cidadeInput.value.trim() && info.publish_places && info.publish_places[0]) {
+      cidadeInput.value = info.publish_places[0].name || '';
+    }
+    if (!anoInput.value.trim() && info.publish_date) {
+      const anoMatch = info.publish_date.match(/\d{4}/);
+      if (anoMatch) anoInput.value = anoMatch[0];
+    }
+    if (fonteSecundaria && info.cover && pendingCoverDataUrl === undefined && coverPreviewWrap.hidden) {
+      pendingCoverDataUrl = info.cover;
+      coverPreview.src = info.cover;
+      coverPreviewWrap.hidden = false;
+    }
+    suggestLocationForAuthor(autorInput.value);
+    updateReferencePreview();
+    checkDuplicate();
+  } else if (algumaFonteRespondeu) {
+    tituloInput.value = '';
+    alert('Não encontramos esse livro automaticamente. Preencha os dados manualmente.');
+  } else {
     tituloInput.value = '';
     alert('Não foi possível buscar os dados do livro. Verifique sua conexão e preencha manualmente.');
   }

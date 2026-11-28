@@ -5,7 +5,7 @@ Aplicativo web (PWA) para cadastrar e organizar sua coleção de livros pessoal 
 ## Funcionalidades
 
 - Cadastrar livros ou artigos científicos, com título, autor, localização na estante e status (quero ler / lendo / lido)
-- Cadastro por escaneamento de código de barras (ISBN) via câmera, ou digitando o ISBN manualmente — busca título/autor automaticamente e traz a capa do livro
+- Cadastro por escaneamento de código de barras (ISBN) via câmera, ou digitando o ISBN manualmente — busca título/autor automaticamente (via Open Library, com Google Books como alternativa quando o livro não é encontrado) e traz a capa do livro
 - Upload manual de capa (foto) quando a busca automática não encontra
 - Gêneros/categorias/áreas em formato de etiquetas (pode adicionar mais de uma por livro, com sugestão automática das já usadas), edição, editora, cidade e ano de publicação — e, para artigos, revista, volume, número, páginas e DOI
 - Filtros de gênero na lista, com contagem de quantos livros tem cada um, para localizar rápido por assunto
