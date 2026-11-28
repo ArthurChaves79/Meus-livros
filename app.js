@@ -1123,10 +1123,25 @@ function stopScanner() {
   if (scanDialog.open) scanDialog.close();
 }
 
+async function fetchComTentativas(url, tentativas = 3, esperaMs = 700) {
+  let ultimoErro;
+  for (let i = 0; i < tentativas; i++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res;
+    } catch (err) {
+      ultimoErro = err;
+      if (i < tentativas - 1) await new Promise((r) => setTimeout(r, esperaMs));
+    }
+  }
+  throw ultimoErro;
+}
+
 async function lookupIsbn(isbn) {
   tituloInput.value = 'Buscando informações do livro...';
   try {
-    const res = await fetch(
+    const res = await fetchComTentativas(
       `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`
     );
     const data = await res.json();
