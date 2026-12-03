@@ -4,10 +4,10 @@
 const KEY = 'minha-moto-v1';
 // Fonte: guia "Intruder 125: Dicas para Economizar na Manutenção" (blog Vivendo Duas Rodas) — NÃO é o manual oficial.
 const PRESETS = [
-  { name: 'Troca de óleo do motor', intKm: 4000, intMonths: 6,
-    note: 'Óleo 20W-50 API SF ou superior, JASO MA/MA2. 1,2 L com filtro, 0,95 L sem. Mineral: 2–3 mil km (3 meses); semissintético: 4–5 mil km (6 meses); sintético: 5–6 mil km. Ajuste conforme o óleo que você usa.' },
-  { name: 'Filtro de óleo', intKm: 8000, intMonths: 0,
-    note: 'Trocar a cada troca de óleo ou, no máximo, a cada duas trocas.' },
+  { name: 'Troca de óleo do motor', intKm: 1000, intMonths: 6,
+    note: 'Regra do dono (moto com mais de 200 mil km): a cada 1.000 km. Óleo 20W-50 API SF ou superior, JASO MA/MA2. 1,2 L com filtro, 0,95 L sem.' },
+  { name: 'Filtro de óleo', intKm: 1000, intMonths: 6,
+    note: 'Trocar em toda troca de óleo.' },
   { name: 'Corrente de transmissão (inspeção/ajuste)', intKm: 5000, intMonths: 0,
     note: 'Verificar folga e desgaste. Corrente 420.' },
   { name: 'Freios (inspeção)', intKm: 5000, intMonths: 0,
