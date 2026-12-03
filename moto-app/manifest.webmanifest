@@ -1,0 +1,14 @@
+{
+  "name": "Minha Moto",
+  "short_name": "Minha Moto",
+  "description": "Controle de consumo e manutenção da moto",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14161a",
+  "theme_color": "#14161a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
