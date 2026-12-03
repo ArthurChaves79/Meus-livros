@@ -2,15 +2,25 @@
 /* Minha Moto — controle de consumo e manutenção. Dados ficam no aparelho (localStorage). */
 
 const KEY = 'minha-moto-v1';
+// Fonte: guia "Intruder 125: Dicas para Economizar na Manutenção" (blog Vivendo Duas Rodas) — NÃO é o manual oficial.
 const PRESETS = [
-  { name: 'Troca de óleo', intKm: 3000, intMonths: 6 },
-  { name: 'Lubrificar/ajustar relação', intKm: 1000, intMonths: 0 },
-  { name: 'Filtro de ar', intKm: 12000, intMonths: 12 },
-  { name: 'Velas de ignição', intKm: 12000, intMonths: 0 },
-  { name: 'Pastilhas de freio', intKm: 10000, intMonths: 0 },
-  { name: 'Fluido de freio', intKm: 0, intMonths: 24 },
-  { name: 'Kit relação (corrente/coroa/pinhão)', intKm: 20000, intMonths: 0 },
-  { name: 'Pneus', intKm: 15000, intMonths: 0 },
+  { name: 'Troca de óleo do motor', intKm: 4000, intMonths: 6,
+    note: 'Óleo 20W-50 API SF ou superior, JASO MA/MA2. 1,2 L com filtro, 0,95 L sem. Mineral: 2–3 mil km (3 meses); semissintético: 4–5 mil km (6 meses); sintético: 5–6 mil km. Ajuste conforme o óleo que você usa.' },
+  { name: 'Filtro de óleo', intKm: 8000, intMonths: 0,
+    note: 'Trocar a cada troca de óleo ou, no máximo, a cada duas trocas.' },
+  { name: 'Corrente de transmissão (inspeção/ajuste)', intKm: 5000, intMonths: 0,
+    note: 'Verificar folga e desgaste. Corrente 420.' },
+  { name: 'Freios (inspeção)', intKm: 5000, intMonths: 0,
+    note: 'Verificar pastilhas e funcionamento.' },
+  { name: 'Calibrar pneus', intKm: 0, intMonths: 1,
+    note: '30–32 PSI (confira no manual da sua moto). Dianteiro 2.75-18, traseiro 3.25-16.' },
+  { name: 'Filtro de ar (inspeção)', intKm: 10000, intMonths: 0,
+    note: 'Inspecionar; trocar se estiver entupido.' },
+  { name: 'Velas de ignição', intKm: 10000, intMonths: 0,
+    note: 'NGK CR8EIX. O guia cita verificar aos 10 mil km e trocar aos 15 mil km.' },
+  { name: 'Fluido de freio', intKm: 15000, intMonths: 0, note: 'Troca prevista aos 15 mil km no guia.' },
+  { name: 'Revisão ampla (transmissão, embreagem)', intKm: 20000, intMonths: 0, note: 'Transmissão, embreagem e corrente.' },
+  { name: 'Cilindro, pistão e sincronização', intKm: 30000, intMonths: 0, note: 'Revisar internamente.' },
 ];
 
 let state = load();
@@ -21,7 +31,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.fuel && s.maint && s.bike) return s;
   } catch (e) {}
-  return { bike: { name: 'Minha moto', km: 0 }, fuel: [], maint: [] };
+  return { bike: { name: 'Intruder 125 (2014)', km: 0 }, fuel: [], maint: [] };
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast('Não foi possível salvar'); }
@@ -152,12 +162,13 @@ function viewMaint() {
     .sort((a, b) => ({ over: 0, soon: 1, ok: 2 }[a.s.level] - { over: 0, soon: 1, ok: 2 }[b.s.level]) || b.s.ratio - a.s.ratio);
   return `
   <button class="btn" data-act="addMaint">+ Nova manutenção</button>
-  ${state.maint.length === 0 ? `<button class="btn sec" data-act="presets">Usar lista sugerida (óleo, relação, pneus…)</button>` : ''}
+  ${state.maint.length === 0 ? `<button class="btn sec" data-act="presets">Usar lista da Intruder 125 (guia do blog)</button>` : ''}
   <section class="card">${items.length ? items.map(({ m, s }) => `
     <div class="item"><div class="row"><span class="t">${esc(m.name)}</span><span class="pill ${s.level}">${LV[s.level]}</span></div>
       <span class="s">${remText(s)}</span>
       <div class="bar ${s.level}"><i style="width:${s.ratio * 100}%"></i></div>
-      <span class="s">Última: ${m.lastDate ? fdate(m.lastDate) : '—'}${m.lastKm ? ` · ${nf(m.lastKm)} km` : ''}${m.intKm ? ` · a cada ${nf(m.intKm)} km` : ''}${m.intMonths ? ` · ${m.intMonths} meses` : ''}</span>
+      <span class="s">Última: ${m.lastDate ? fdate(m.lastDate) : '—'}${m.lastKm ? ` · ${nf(m.lastKm)} km` : ''}${m.intKm ? ` · a cada ${nf(m.intKm)} km` : ''}${m.intMonths ? ` · ${m.intMonths} ${m.intMonths === 1 ? 'mês' : 'meses'}` : ''}</span>
+      ${m.note ? `<span class="s" style="font-size:13px">ℹ ${esc(m.note)}</span>` : ''}
       <div class="row" style="margin-top:6px"><button class="btn sm" data-act="done" data-id="${m.id}">Feita agora</button>
       <button class="btn sm sec" data-act="editMaint" data-id="${m.id}">Editar</button></div></div>`).join('')
     : `<div class="empty"><b>Sem manutenções</b>Cadastre uma ou use a lista sugerida.</div>`}</section>`;
